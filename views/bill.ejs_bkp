@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice <%= invoice.invoiceNumber %> - GST Billing</title>
+  <style>
+    @page { size: A4 portrait; margin: 20mm; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20mm;
+      color: #222;
+      background: #fff;
+    }
+    .page {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.06);
+    }
+    .print-button {
+      margin: 16px 20mm 0;
+      display: inline-flex;
+      align-items: center;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .print-button:hover { background: #5a67d8; }
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 20px;
+    }
+    .brand .company {
+      max-width: 60%;
+    }
+    h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.25rem;
+      color: #1f2937;
+    }
+    .company p,
+    .customer-details p {
+      margin: 4px 0;
+      line-height: 1.5;
+      color: #4b5563;
+    }
+    .status-box {
+      padding: 10px 14px;
+      background: #eef2ff;
+      color: #3730a3;
+      border-radius: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 0.8rem;
+    }
+    .invoice-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .invoice-meta div {
+      padding: 14px 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+    .invoice-meta strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #111827;
+      font-size: 0.94rem;
+    }
+    .invoice-meta span {
+      color: #4b5563;
+      font-size: 0.92rem;
+    }
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .details-grid .box {
+      padding: 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .details-grid h2 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+      color: #111827;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+    }
+    thead {
+      background: #f8fafc;
+    }
+    th, td {
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 0.92rem;
+    }
+    th {
+      color: #374151;
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) {
+      background: #fbfbfb;
+    }
+    .text-right { text-align: right; }
+    .summary {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 16px;
+    }
+    .summary .notes {
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+    .summary .totals {
+      width: 100%;
+      max-width: 320px;
+    }
+    .totals table {
+      margin-bottom: 0;
+    }
+    .totals td {
+      border: none;
+      padding: 10px 12px;
+    }
+    .totals .label { color: #4b5563; }
+    .totals .value { color: #111827; font-weight: 700; }
+    .footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    @media print {
+      body { padding: 0; }
+      .page { box-shadow: none; margin: 0; }
+      .print-button { display: none; }
+    }
+    @media (max-width: 768px) {
+      .brand, .details-grid, .invoice-meta {
+        grid-template-columns: 1fr;
+      }
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="print-button" onclick="window.print()">Print Bill</button>
+  <div class="page">
+    <section class="brand">
+      <div class="company">
+        <h1>RADHESHYAM KRASHI KENDRA</h1>
+      </div>
+    </section>
+
+    <div class="invoice-meta">
+      <div>
+        <table>
+            <thead>
+                <tr>
+                    <th><strong>Name :</strong> <%= invoice.customerName %></th>
+                    <th>
+                        <% if (invoice.customerAddress) { %><p><strong>Address:</strong> <%= invoice.customerAddress %></p><% } %>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+        <strong>Invoice Number</strong>
+        <span><%= invoice.invoiceNumber %></span>
+      </div>
+      <div>
+        <strong>Invoice Date</strong>
+        <span><%= formatDate(invoice.invoiceDate) %></span>
+      </div>
+      <div>
+        <strong>GSTIN</strong>
+        <span><%= invoice.customerGST || 'N/A' %></span>
+      </div>
+      <div>
+        <strong>Payment Status</strong>
+        <span><%= invoice.paymentStatus || 'Pending' %></span>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div class="box customer-details">
+        <h2>Customer Details</h2>
+        <p><strong>Name:</strong> <%= invoice.customerName %></p>
+        <% if (invoice.customerAddress) { %><p><strong>Address:</strong> <%= invoice.customerAddress %></p><% } %>
+        <% if (invoice.customerGST) { %><p><strong>GSTIN:</strong> <%= invoice.customerGST %></p><% } %>
+      </div>
+      <div class="box">
+        <h2>Invoice Summary</h2>
+        <p><strong>Sub Total:</strong> ₹<%= Number(invoice.subtotal || 0).toFixed(2) %></p>
+        <p><strong>Total Tax:</strong> ₹<%= Number(invoice.totalTax || 0).toFixed(2) %></p>
+        <p><strong>Total Amount:</strong> ₹<%= Number(invoice.totalAmount || 0).toFixed(2) %></p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Unit</th>
+          <th>Rate</th>
+          <th>Tax</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% invoice.items.forEach((item, index) => { %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td><%= item.description %></td>
+            <td><%= item.quantity %></td>
+            <td><%= item.unit || 'pcs' %></td>
+            <td>₹<%= Number(item.unitPrice || 0).toFixed(2) %></td>
+            <td>₹<%= Number(item.taxAmount || 0).toFixed(2) %></td>
+            <td>₹<%= Number(item.totalAmount || 0).toFixed(2) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="summary">
+      <div class="notes">
+        <h2>Notes</h2>
+        <p><%= invoice.notes || 'Thank you for your business. Please verify the details above before printing.' %></p>
+      </div>
+      <div class="totals">
+        <table>
+          <tr>
+            <td class="label">Subtotal</td>
+            <td class="value">₹<%= Number(invoice.subtotal || 0).toFixed(2) %></td>
+          </tr>
+          <tr>
+            <td class="label">Tax</td>
+            <td class="value">₹<%= Number(invoice.totalTax || 0).toFixed(2) %></td>
+          </tr>
+          <tr>
+            <td class="label">Total</td>
+            <td class="value">₹<%= Number(invoice.totalAmount || 0).toFixed(2) %></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Generated by GST Billing System | Print this page in A4 portrait mode for the best result.</p>
+    </div>
+  </div>
+</body>
+</html>

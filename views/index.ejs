@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GST Billing System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      padding: 60px 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 2.5em;
+    }
+    
+    p {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 1.1em;
+      line-height: 1.6;
+    }
+    
+    .buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    a, button {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #f093fb;
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #e080e0;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+    }
+    
+    .welcome-msg {
+      margin-bottom: 40px;
+      padding: 20px;
+      background: #f0f4ff;
+      border-radius: 5px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>RADHESHYAM KRASHI KENDRA</h1>
+    
+    <% if (user) { %>
+      <div class="welcome-msg">
+        <p>Welcome, <strong><%= user.name %></strong>!</p>
+      </div>
+      <p>Manage your invoices and GST billing efficiently</p>
+      <div class="buttons">
+        <a href="/dashboard" class="btn-primary">Dashboard</a>
+        <a href="/api/auth/logout" class="btn-secondary">Logout</a>
+      </div>
+    <% } else { %>
+      <p>A modern, easy-to-use billing solution for managing GST invoices and taxes</p>
+      <div class="buttons">
+        <a href="/api/auth/login" class="btn-primary">Login</a>
+
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>

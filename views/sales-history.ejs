@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales History - GST Billing System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; display: flex; }
+    .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+    .navbar h1 { font-size: 1.5em; }
+    .user-info { display: flex; align-items: center; gap: 1rem; }
+    .user-info a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 5px; }
+    .user-info a:hover { background: rgba(255,255,255,0.2); }
+    .sidebar { background: white; width: 280px; min-height: 100vh; padding: 80px 0 0; position: fixed; left: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.1); overflow-y: auto; }
+    .sidebar-menu { list-style: none; padding: 1rem 0; }
+    .sidebar-menu a { display: flex; align-items: center; padding: 1rem 1.5rem; color: #333; text-decoration: none; transition: all 0.3s ease; border-left: 4px solid transparent; font-weight: 500; }
+    .sidebar-menu a:hover, .sidebar-menu a.active { background: #f0f4ff; border-left-color: #667eea; color: #667eea; }
+    .sidebar-icon { margin-right: 0.75rem; font-size: 1.2em; }
+    .main-content { margin-left: 280px; margin-top: 70px; width: calc(100% - 280px); padding: 2rem; }
+    .container { max-width: 1250px; }
+    .page-header { margin-bottom: 1.5rem; }
+    .page-header h2 { color: #333; margin-bottom: 0.5rem; }
+    .page-header p { color: #666; }
+    .card { background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 1rem; align-items: end; }
+    label { display: block; color: #555; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.9em; }
+    input, select { width: 100%; padding: 9px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.95em; font-family: inherit; }
+    input:focus, select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+    .actions { display: flex; gap: 0.75rem; }
+    button, .btn { padding: 0.65rem 1rem; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95em; }
+    .btn-primary { background: #667eea; color: white; }
+    .btn-light { background: #e2e8f0; color: #333; }
+    .btn-danger { background: #f56565; color: white; }
+    .summary { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 1rem; }
+    .summary-box { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; }
+    .summary-box span { display: block; color: #666; font-size: 0.85em; margin-bottom: 0.35rem; }
+    .summary-box strong { color: #333; font-size: 1.2em; }
+    .message { padding: 1rem; border-radius: 5px; margin-bottom: 1.5rem; }
+    .message:not(.error):not(.success) { background: #f0f4ff; color: #334; border: 1px solid #c7d2fe; }
+    .error { background: #fee; color: #c33; border: 1px solid #fcc; }
+    .success { background: #efe; color: #3c3; border: 1px solid #cfc; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f7fafc; }
+    th { text-align: left; padding: 1rem; border: 1px solid #e2e8f0; color: #333; white-space: nowrap; }
+    td { padding: 1rem; border: 1px solid #e2e8f0; vertical-align: top; }
+    tbody tr:hover { background: #f7fafc; }
+    details summary { cursor: pointer; color: #667eea; font-weight: 600; }
+    .items-list { margin-top: 0.75rem; color: #555; line-height: 1.7; }
+    .empty { text-align: center; color: #999; padding: 3rem 1rem; border: 1px dashed #cbd5e0; border-radius: 8px; background: #fbfcfe; }
+    @media (max-width: 900px) { .filters, .summary { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 768px) { .sidebar { width: 200px; } .main-content { margin-left: 200px; width: calc(100% - 200px); padding: 1rem; } .filters, .summary { grid-template-columns: 1fr; } th, td { padding: 0.5rem; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>RADHESHYAM KRASHI KENDRA</h1>
+    <div class="user-info">
+      <span><%= user.name %></span>
+      <a href="/api/auth/logout">Logout</a>
+    </div>
+  </nav>
+
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="/dashboard"><span class="sidebar-icon">📊</span>Dashboard</a></li>
+      <li><a href="/add-invoice"><span class="sidebar-icon">➕</span>Add Sales</a></li>
+      <li><a href="/add-purchase"><span class="sidebar-icon">➕</span>Add Purchase</a></li>
+      <li><a href="/stock"><span class="sidebar-icon">📦</span>Stock</a></li>
+      <li><a href="/sales-history" class="active"><span class="sidebar-icon">📜</span>Sales History</a></li>
+      <li><a href="/purchase-history"><span class="sidebar-icon">📜</span>Purchase History</a></li>
+      <li><a href="/reports"><span class="sidebar-icon">📈</span>Reports</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h2>Sales History</h2>
+        <p>Filter, review, and manage sales records</p>
+      </div>
+
+      <% if (message) { %>
+        <div class="message <%= message.includes('error') || message.includes('Error') || message.includes('Unable') || message.includes('failed') ? 'error' : 'success' %>"><%= message %></div>
+      <% } %>
+
+      <section class="card">
+        <form class="filters" method="GET" action="/sales-history">
+          <div>
+            <label for="name">Customer</label>
+            <input type="text" id="name" name="name" value="<%= filters.name || '' %>" placeholder="Customer name">
+          </div>
+          <div>
+            <label for="invoiceNumber">Invoice No.</label>
+            <input type="text" id="invoiceNumber" name="invoiceNumber" value="<%= filters.invoiceNumber || '' %>" placeholder="INV-001">
+          </div>
+          <div>
+            <label for="item">Item</label>
+            <input type="text" id="item" name="item" value="<%= filters.item || '' %>" placeholder="Item name">
+          </div>
+          <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="">All</option>
+              <% ['draft','issued','paid','cancelled'].forEach(status => { %>
+                <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label for="fromDate">From</label>
+            <input type="text" id="fromDate" name="fromDate" value="<%= filters.fromDate || '' %>" placeholder="DD-MM-YYYY" pattern="\d{2}-\d{2}-\d{4}">
+          </div>
+          <div>
+            <label for="toDate">To</label>
+            <input type="text" id="toDate" name="toDate" value="<%= filters.toDate || '' %>" placeholder="DD-MM-YYYY" pattern="\d{2}-\d{2}-\d{4}">
+          </div>
+          <div>
+            <label for="minAmount">Min Total</label>
+            <input type="number" id="minAmount" name="minAmount" step="0.01" value="<%= filters.minAmount || '' %>">
+          </div>
+          <div>
+            <label for="maxAmount">Max Total</label>
+            <input type="number" id="maxAmount" name="maxAmount" step="0.01" value="<%= filters.maxAmount || '' %>">
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-primary">Apply</button>
+            <a href="/sales-history" class="btn btn-light">Clear</a>
+          </div>
+        </form>
+      </section>
+
+      <section class="summary">
+        <div class="summary-box"><span>Records</span><strong><%= records.length %></strong></div>
+        <div class="summary-box"><span>Subtotal</span><strong>₹<%= totals.amount.toFixed(2) %></strong></div>
+        <div class="summary-box"><span>Tax</span><strong>₹<%= totals.tax.toFixed(2) %></strong></div>
+        <div class="summary-box"><span>Total</span><strong>₹<%= totals.total.toFixed(2) %></strong></div>
+      </section>
+
+      <section class="card">
+        <% if (!records.length) { %>
+          <div class="empty">No sales found for the selected filters.</div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Invoice</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Subtotal</th>
+                  <th>Tax</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% records.forEach(record => { %>
+                  <tr>
+                    <td><%= formatDate(record.date) %></td>
+                    <td><%= record.number || '-' %></td>
+                    <td><%= record.name %></td>
+                    <td>
+                      <details>
+                        <summary><%= record.itemSummary || 'View items' %></summary>
+                        <div class="items-list">
+                          <% record.items.forEach(item => { %>
+                            <div><%= item.description %> | Qty: <%= item.quantity || 1 %> | Price: ₹<%= Number(item.unitPrice || 0).toFixed(2) %> | Total: ₹<%= Number(item.totalAmount || 0).toFixed(2) %></div>
+                          <% }) %>
+                        </div>
+                      </details>
+                    </td>
+                    <td>₹<%= Number(record.amount || 0).toFixed(2) %></td>
+                    <td>₹<%= Number(record.tax || 0).toFixed(2) %></td>
+                    <td>₹<%= Number(record.total || 0).toFixed(2) %></td>
+                    <td><%= record.status %></td>
+                    <td>
+                      <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <% if (record.type === 'invoice') { %>
+                          <a href="/api/invoices/<%= record.id %>/print" class="btn btn-light" target="_blank">Print</a>
+                        <% } %>
+                        <form method="POST" action="/sales-history/<%= record.type %>/<%= record.id %>/delete" onsubmit="return confirm('Delete this sale and restore stock?');">
+                          <button type="submit" class="btn-danger">Delete</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

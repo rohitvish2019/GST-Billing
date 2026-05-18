@@ -1,0 +1,12 @@
+//add node_modules,config,dist,build,coverage,logs,*.log to .gitignore
+node_modules/
+config/
+dist/
+.env
+.vscode/
+build/
+coverage/
+logs/
+*.log
+
+

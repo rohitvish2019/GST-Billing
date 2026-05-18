@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RADHESHYAM KRASHI KENDRA</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      display: flex;
+    }
+    
+    .navbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+    
+    .navbar h1 {
+      font-size: 1.5em;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .user-info a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      transition: all 0.3s ease;
+      border-radius: 5px;
+    }
+    
+    .user-info a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .sidebar {
+      background: white;
+      width: 280px;
+      min-height: 100vh;
+      padding-top: 80px;
+      padding: 80px 0 0 0;
+      position: fixed;
+      left: 0;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+    
+    .sidebar-menu {
+      list-style: none;
+      padding: 1rem 0;
+    }
+    
+    .sidebar-menu li {
+      margin: 0;
+    }
+    
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      color: #333;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+      font-weight: 500;
+    }
+    
+    .sidebar-menu a:hover {
+      background: #f0f4ff;
+      border-left-color: #667eea;
+      color: #667eea;
+    }
+    
+    .sidebar-menu a.active {
+      background: #f0f4ff;
+      border-left-color: #667eea;
+      color: #667eea;
+    }
+    
+    .sidebar-icon {
+      margin-right: 0.75rem;
+      font-size: 1.2em;
+    }
+    
+    .main-content {
+      margin-left: 280px;
+      margin-top: 70px;
+      width: calc(100% - 280px);
+      padding: 2rem;
+    }
+    
+    .container {
+      max-width: 1250px;
+    }
+    
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    
+    .page-header h2 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+      color: #666;
+    }
+    
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+    
+    .form-row.full {
+      grid-template-columns: 1fr;
+    }
+
+    .invoice-strip {
+      display: grid;
+      grid-template-columns: 180px minmax(220px, 1fr) minmax(260px, 1.4fr);
+      gap: 1rem;
+      margin: 1.25rem 0 1.5rem;
+      align-items: end;
+    }
+
+    .invoice-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 1.5rem;
+      align-items: start;
+      margin-top: 1.5rem;
+    }
+
+    .items-panel {
+      min-width: 0;
+    }
+
+    .items-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .items-table-wrap {
+      overflow-x: auto;
+    }
+
+    .add-item-panel {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem;
+      position: sticky;
+      top: 92px;
+    }
+
+    .add-item-panel h4 {
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .empty-items {
+      text-align: center;
+      color: #999;
+      padding: 3rem 1rem;
+      border: 1px dashed #cbd5e0;
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+    
+    label {
+      display: block;
+      color: #555;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.9em;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 0.95em;
+      transition: border-color 0.3s ease;
+      font-family: inherit;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    button {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.95em;
+    }
+    
+    .btn-add-item {
+      background: #48bb78;
+      color: white;
+    }
+    
+    .btn-add-item:hover {
+      background: #38a169;
+      transform: translateY(-2px);
+    }
+    
+    .btn-submit {
+      background: #667eea;
+      color: white;
+      width: 100%;
+    }
+    
+    .btn-submit:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+    
+    .btn-cancel {
+      background: #e2e8f0;
+      color: #333;
+      width: 100%;
+    }
+    
+    .btn-cancel:hover {
+      background: #cbd5e0;
+    }
+    
+    .btn-delete {
+      background: #f56565;
+      color: white;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85em;
+    }
+    
+    .btn-delete:hover {
+      background: #e53e3e;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+    
+    thead {
+      background: #f7fafc;
+    }
+    
+    th {
+      text-align: left;
+      padding: 1rem;
+      border: 1px solid #e2e8f0;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    td {
+      padding: 1rem;
+      border: 1px solid #e2e8f0;
+    }
+    
+    tbody tr:hover {
+      background: #f7fafc;
+    }
+    
+    .totals {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .totals-box {
+      background: #f7fafc;
+      padding: 1.5rem;
+      border-radius: 5px;
+      border: 2px solid #e2e8f0;
+      width: 300px;
+    }
+    
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+      font-size: 0.95em;
+    }
+    
+    .total-row.grand {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #667eea;
+      border-top: 2px solid #e2e8f0;
+      padding-top: 0.8rem;
+      margin-top: 0.8rem;
+    }
+    
+    .message {
+      padding: 1rem;
+      border-radius: 5px;
+      margin-bottom: 1.5rem;
+    }
+    
+    .error {
+      background: #fee;
+      color: #c33;
+      border: 1px solid #fcc;
+    }
+    
+    .success {
+      background: #efe;
+      color: #3c3;
+      border: 1px solid #cfc;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .button-group button, .button-group a {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 200px;
+      }
+      
+      .main-content {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .invoice-strip,
+      .invoice-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .add-item-panel {
+        position: static;
+      }
+      
+      table {
+        font-size: 0.85em;
+      }
+      
+      th, td {
+        padding: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>RADHESHYAM KRASHI KENDRA</h1>
+    <div class="user-info">
+      <span><%= user.name %></span>
+      <a href="/api/auth/logout">Logout</a>
+    </div>
+  </nav>
+  
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="/dashboard"><span class="sidebar-icon">📊</span>Dashboard</a></li>
+      <li><a href="/add-invoice" class="active"><span class="sidebar-icon">➕</span>Add Sales</a></li>
+      <li><a href="/add-purchase"><span class="sidebar-icon">➕</span>Add Purchase</a></li>
+      <li><a href="/stock"><span class="sidebar-icon">📦</span>Stock</a></li>
+      <li><a href="/sales-history"><span class="sidebar-icon">📜</span>Sales History</a></li>
+      <li><a href="/purchase-history"><span class="sidebar-icon">📜</span>Purchase History</a></li>
+      <li><a href="/reports"><span class="sidebar-icon">📈</span>Reports</a></li>
+    </ul>
+  </aside>
+  
+  <div class="main-content">
+    <div class="container">
+      
+      
+      <% if (message) { %>
+        <div class="message <%= message.includes('error') || message.includes('Error') ? 'error' : 'success' %>">
+          <%= message %>
+        </div>
+      <% } %>
+      
+      <div class="card">
+        <h3>Invoice Details</h3>
+        <form id="invoiceForm" action="/api/invoices/create" method="POST">
+          <input type="hidden" id="customerGST" name="customerGST" value="">
+          <input type="hidden" id="dueDate" name="dueDate" value="">
+
+          <div class="invoice-strip">
+            <div class="form-group">
+              <label for="invoiceDate">Date *</label>
+              <input type="text" id="invoiceDate" name="invoiceDate" required placeholder="DD-MM-YYYY" pattern="\d{2}-\d{2}-\d{4}">
+            </div>
+            <div class="form-group">
+              <label for="customerName">Name *</label>
+              <input type="text" id="customerName" name="customerName" required placeholder="Customer name">
+            </div>
+            <div class="form-group">
+              <label for="customerAddress">Address</label>
+              <input type="text" id="customerAddress" name="customerAddress" placeholder="Complete address">
+            </div>
+          </div>
+          
+          <div class="invoice-workspace">
+            <div class="items-panel">
+              <div class="items-panel-header">
+                <h3>Items</h3>
+              </div>
+              
+              <div id="itemsTableContainer" class="items-table-wrap" style="display: none;">
+                <table id="itemsTable">
+                  <thead>
+                    <tr>
+                      <th>Description</th>
+                      <th style="width: 100px;">Qty</th>
+                      <th style="width: 80px;">Unit</th>
+                      <th style="width: 100px;">Unit Price</th>
+                      <th style="width: 80px;">Tax %</th>
+                      <th style="width: 100px;">Tax Amount</th>
+                      <th style="width: 120px;">Total</th>
+                      <th style="width: 70px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="itemsBody">
+                  </tbody>
+                </table>
+              </div>
+              
+              <div id="noItemsMsg" class="empty-items">
+                No items added yet. Add items to create the invoice.
+              </div>
+              
+              <div class="totals">
+                <div class="totals-box">
+                  <div class="total-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₹0.00</span>
+                  </div>
+                  <div class="total-row">
+                    <span>Total Tax:</span>
+                    <span id="totalTax">₹0.00</span>
+                  </div>
+                  <div class="total-row grand">
+                    <span>Grand Total:</span>
+                    <span id="grandTotal">₹0.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="add-item-panel">
+              <h4>Add Items</h4>
+
+              <div class="form-group">
+                <label for="itemDescription">Description *</label>
+                <input type="text" id="itemDescription" list="stockItemsList" placeholder="Product/Service name">
+                <datalist id="stockItemsList"></datalist>
+              </div>
+              
+              <div class="form-group">
+                <label for="itemQuantity">Quantity *</label>
+                <input type="number" id="itemQuantity" placeholder="1" min="1" step="0.01">
+              </div>
+              
+              <div class="form-group">
+                <label for="itemSaleUnit">Unit</label>
+                <select id="itemSaleUnit" required>
+                  <option value="" disabled selected>Select Unit</option>
+                  <optgroup label="Weight">
+                    <option value="mg">mg (milligram)</option>
+                    <option value="g">g (gram)</option>
+                    <option value="kg">kg (kilogram)</option>
+                    <option value="ton">ton (metric ton)</option>
+                  </optgroup>
+                  <optgroup label="Volume">
+                    <option value="ml">ml (milliliter)</option>
+                    <option value="l">l (liter)</option>
+                    <option value="gallon">gallon (US gallon)</option>
+                  </optgroup>
+                  <optgroup label="Count">
+                    <option value="piece">piece</option>
+                    <option value="dozen">dozen</option>
+                    <option value="box">box</option>
+                  </optgroup>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="itemUnitPrice">Unit Price *</label>
+                <input type="number" id="itemUnitPrice" placeholder="0.00" min="0" step="0.01">
+              </div>
+              
+              <div class="form-group">
+                <label for="itemTaxRate">Tax Rate (%)</label>
+                <select id="itemTaxRate">
+                  <option value="0">0%</option>
+                  <option value="5">5%</option>
+                  <option value="12" selected>12%</option>
+                  <option value="18">18%</option>
+                  <option value="28">28%</option>
+                </select>
+              </div>
+              
+              <button type="button" class="btn-add-item full" onclick="addItem()">+ Add Item</button>
+            </div>
+          </div>
+          
+          <div class="form-group full">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" placeholder="Add any additional notes or terms"></textarea>
+          </div>
+          
+          <input type="hidden" id="itemsJson" name="items" value="[]">
+          
+          <div class="button-group">
+            <button type="submit" class="btn-submit">Create Invoice</button>
+            <a href="/dashboard" class="btn-cancel" style="text-decoration: none;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    let items = [];
+    let stockItems = [];
+    const itemDescriptionInput = document.getElementById('itemDescription');
+    const itemUnitPriceInput = document.getElementById('itemUnitPrice');
+    
+    // Set today's date as default
+    function formatDateInput(date) {
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      return `${day}-${month}-${date.getFullYear()}`;
+    }
+
+    const today = formatDateInput(new Date());
+    document.getElementById('invoiceDate').value = today;
+
+    fetch('/api/stocks/items')
+      .then(response => response.ok ? response.json() : [])
+      .then(data => {
+        stockItems = Array.isArray(data) ? data : [];
+        const stockItemsList = document.getElementById('stockItemsList');
+
+        stockItemsList.innerHTML = '';
+        stockItems.forEach(item => {
+          const option = document.createElement('option');
+          option.value = item.name;
+          option.label = `Qty: ${item.quantity} | Sale: ₹${Number(item.salePrice || 0).toFixed(2)}`;
+          stockItemsList.appendChild(option);
+        });
+      })
+      .catch(() => {
+        stockItems = [];
+      });
+
+    const UNIT_FACTORS = {
+      mg: 1,
+      g: 1000,
+      kg: 1000000,
+      ton: 1000000000,
+      ml: 1,
+      l: 1000,
+      liter: 1000,
+      gallon: 3785.41,
+      piece: 1,
+      dozen: 12,
+      box: 1
+    };
+
+    function convertPriceForUnit(price, fromUnit, toUnit) {
+      const from = UNIT_FACTORS[fromUnit] || 1;
+      const to = UNIT_FACTORS[toUnit] || 1;
+      return price * (to / from);
+    }
+
+    function updateInvoicePrices() {
+      const selectedName = itemDescriptionInput.value.trim().toLowerCase();
+      const selectedStock = stockItems.find(item => item.name.toLowerCase() === selectedName);
+      const targetUnit = document.getElementById('itemSaleUnit').value;
+
+      if (selectedStock && targetUnit) {
+        const baseSale = Number(selectedStock.baseSalePrice || 0);
+        itemUnitPriceInput.value = convertPriceForUnit(baseSale, selectedStock.unit || 'piece', targetUnit).toFixed(2);
+      }
+    }
+
+    itemDescriptionInput.addEventListener('input', updateInvoicePrices);
+    itemDescriptionInput.addEventListener('change', updateInvoicePrices);
+    document.getElementById('itemSaleUnit').addEventListener('change', updateInvoicePrices);
+    
+    function addItem() {
+      const description = itemDescriptionInput.value.trim();
+      const quantity = parseFloat(document.getElementById('itemQuantity').value) || 0;
+      const unit = document.getElementById('itemSaleUnit').value;
+      const unitPrice = parseFloat(itemUnitPriceInput.value) || 0;
+      const taxRate = parseFloat(document.getElementById('itemTaxRate').value) || 0;
+      
+      if (!description || quantity <= 0 || unitPrice <= 0 || !unit) {
+        alert('Please fill all item fields with valid values');
+        return;
+      }
+      
+      const taxAmount = (unitPrice * quantity * taxRate) / 100;
+      const totalAmount = (unitPrice * quantity) + taxAmount;
+      
+      items.push({
+        description,
+        quantity,
+        unit,
+        unitPrice,
+        taxRate,
+        taxAmount,
+        totalAmount
+      });
+      
+      // Clear inputs
+      itemDescriptionInput.value = '';
+      document.getElementById('itemQuantity').value = '';
+      document.getElementById('itemSaleUnit').value = '';
+      itemUnitPriceInput.value = '';
+      document.getElementById('itemTaxRate').value = '12';
+      
+      renderItems();
+      updateTotals();
+    }
+    
+    function removeItem(index) {
+      items.splice(index, 1);
+      renderItems();
+      updateTotals();
+    }
+    
+    function renderItems() {
+      const itemsBody = document.getElementById('itemsBody');
+      const noItemsMsg = document.getElementById('noItemsMsg');
+      const itemsTableContainer = document.getElementById('itemsTableContainer');
+      
+      itemsBody.innerHTML = '';
+      
+      if (items.length === 0) {
+        itemsTableContainer.style.display = 'none';
+        noItemsMsg.style.display = 'block';
+        return;
+      }
+      
+      itemsTableContainer.style.display = 'block';
+      noItemsMsg.style.display = 'none';
+      
+      items.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.description}</td>
+          <td>${item.quantity}</td>
+          <td>${item.unit}</td>
+          <td>₹${item.unitPrice.toFixed(2)}</td>
+          <td>${item.taxRate}%</td>
+          <td>₹${item.taxAmount.toFixed(2)}</td>
+          <td>₹${item.totalAmount.toFixed(2)}</td>
+          <td><button type="button" class="btn-delete" onclick="removeItem(${index})">Delete</button></td>
+        `;
+        itemsBody.appendChild(row);
+      });
+    }
+    
+    function updateTotals() {
+      const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+      const totalTax = items.reduce((sum, item) => sum + item.taxAmount, 0);
+      const grandTotal = subtotal + totalTax;
+      
+      document.getElementById('subtotal').textContent = '₹' + subtotal.toFixed(2);
+      document.getElementById('totalTax').textContent = '₹' + totalTax.toFixed(2);
+      document.getElementById('grandTotal').textContent = '₹' + grandTotal.toFixed(2);
+      
+      document.getElementById('itemsJson').value = JSON.stringify(items);
+    }
+    
+    // Form validation on submit
+    document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+      if (items.length === 0) {
+        e.preventDefault();
+        alert('Please add at least one item to the invoice');
+      }
+    });
+  </script>
+</body>
+</html>

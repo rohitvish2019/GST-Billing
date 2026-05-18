@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bill</title>
+    <style>
+        body {
+    margin: 0;
+    padding: 0;
+}
+
+.bill-container {
+    margin: 20px;
+    border: 1px solid black;
+    text-align: center;
+    width: auto;
+    height: auto;    
+}
+
+.patient-info{
+    display: flex;
+}
+
+.patient-info table{
+    width: 325px;
+}
+.patient-info td, .patient-info th{
+    text-align: left;
+    padding-left: 6%;
+}
+.heading-container {
+    text-align: center;
+}
+.heading{
+    font-size: 26px;
+    font-weight: bolder;
+    display: block;
+    margin-bottom: 8px;
+}
+.sub-heading{
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+h1 {
+    color: #333;
+}
+
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+}
+
+table, th, td {
+    border: 1px solid #dddddda5;
+}
+
+.bg th, td {
+    padding: 3px;
+    text-align: center;
+}
+
+.total-section {
+    text-align: right;
+    margin-top: 20px;
+}
+.printButtonContainer{
+    padding-bottom: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+#printButton{
+    width: 30%;
+    background-color: #198754;
+    border: none;
+    color: white;
+    font-weight: bold;
+    border-radius: 1.3rem;
+    font-size: medium;
+    padding: 10px;
+}
+
+#addNewItem{
+    background-color: #d0d0d0;
+    border-radius: 20px;
+    position:absolute;
+    display: none;
+    height: fit-content; 
+    width: 40%;
+    margin-left: 15%;
+    z-index: 5;
+    top: 20%;
+}
+    </style>
+
+</head>
+
+<body>
+
+    <body>
+        <div class="bill-container" style="border: 1px solid black; padding: 5px;">
+            <div style="display: flex; border-bottom: 1px dotted black; font-size: small; justify-content: space-between;padding: 5px;">
+                <span style="font-size: medium;"><i>Cash Memo</i></span>
+                <span>GST No. 23GBZPR9677G1ZG</span>
+            </div>
+            <header>
+                
+                
+                
+            </header>
+
+            <div>
+                <label class="sub-heading">RADHESHYAM KRASHI KENDRA</label>
+                <div class="patient-info" style="margin-bottom: 15px;">
+                    <div style="width: 50%; text-align:right;">
+                        <div class="inner-table" style="display: inline-block;">
+                            <table>
+                                <tr>
+                                    <th>Name</th>
+                                    <td><%=invoice.customerName%></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div style="width: 50%; text-align:left;">
+                        <div class="inner-table" style="display: inline-block;">
+                            <table>
+                                <tr>
+                                    <th>Address</th>
+                                    <td><%=invoice.customerAddress%></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <label class="sub-heading">Billing Details</label>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th style="text-align: left;">Description</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Tax</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billingDetails">
+                        <% invoice.items.forEach((item, index) => { %>
+                            <tr>
+                                <td><%= index + 1 %></td>
+                                <td><%= item.description %></td>
+                                <td>₹<%= Number(item.unitPrice || 0).toFixed(2) %></td>
+                                <td><%= item.quantity %></td>
+                                <td><%= item.unit || 'pcs' %></td>
+                                <td>₹<%= Number(item.taxAmount || 0).toFixed(2) %></td>
+                                <td>₹<%= Number(item.totalAmount || 0).toFixed(2) %></td>
+                            </tr>
+                            <% }) %>
+                        <tr>
+                            
+                            <td style="text-align: right;" colspan="4"><b>Grand Total</b></td>
+                            <td><b>₹<%=invoice.totalAmount%></b></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between;">
+                <!--
+                <div style="font-size: small; margin-top:10px; text-align: left;">
+                    <span><b>Bank Details:</b></span><br>
+                    <span>HDFC BANK, Damoh</span><br>
+                    <span>A/c Name: Dr. Chanda Jain Nursing Home</span><br>
+                    <span>A/c No. : 50200025216267</span><br>
+                    <span>IFSC Code - HDFC0000914</span>
+                </div>
+                -->
+                <div style="margin-top: 9%; margin-right: 5%;">
+                    <span><i>Signature</i></span>
+                </div>
+            </div>
+            
+        </div>
+
+        <script src="bill.js"></script>
+    </body>
+    <div class="printButtonContainer">
+        <button id="printButton" onclick="printMe()" class="btn btn-success">Print</button>
+    </div>
+    <script>
+        function printMe() {
+            document.getElementById('printButton').style.display = 'none'
+            window.print()
+        }
+    </script>
+
+</html>

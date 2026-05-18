@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Sales - GST Billing System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      display: flex;
+    }
+    
+    .navbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+    
+    .navbar h1 {
+      font-size: 1.5em;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .user-info a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      transition: all 0.3s ease;
+      border-radius: 5px;
+    }
+    
+    .user-info a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .sidebar {
+      background: white;
+      width: 280px;
+      min-height: 100vh;
+      padding-top: 80px;
+      padding: 80px 0 0 0;
+      position: fixed;
+      left: 0;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+    
+    .sidebar-menu {
+      list-style: none;
+      padding: 1rem 0;
+    }
+    
+    .sidebar-menu li {
+      margin: 0;
+    }
+    
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      color: #333;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+      font-weight: 500;
+    }
+    
+    .sidebar-menu a:hover {
+      background: #f0f4ff;
+      border-left-color: #667eea;
+      color: #667eea;
+    }
+    
+    .sidebar-menu a.active {
+      background: #f0f4ff;
+      border-left-color: #667eea;
+      color: #667eea;
+    }
+    
+    .sidebar-icon {
+      margin-right: 0.75rem;
+      font-size: 1.2em;
+    }
+    
+    .main-content {
+      margin-left: 280px;
+      margin-top: 70px;
+      width: calc(100% - 280px);
+      padding: 2rem;
+    }
+    
+    .container {
+      max-width: 800px;
+    }
+    
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    
+    .page-header h2 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+      color: #666;
+    }
+    
+    .form-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    
+    .form-row.full {
+      grid-template-columns: 1fr;
+    }
+    
+    label {
+      display: block;
+      color: #555;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.95em;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1em;
+      transition: border-color 0.3s ease;
+      font-family: inherit;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    button {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1em;
+    }
+    
+    .btn-submit {
+      background: #667eea;
+      color: white;
+      flex: 1;
+    }
+    
+    .btn-submit:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-cancel {
+      background: #e2e8f0;
+      color: #333;
+      flex: 1;
+    }
+    
+    .btn-cancel:hover {
+      background: #cbd5e0;
+      transform: translateY(-2px);
+    }
+    
+    .message {
+      padding: 1rem;
+      border-radius: 5px;
+      margin-bottom: 1.5rem;
+    }
+    
+    .error {
+      background: #fee;
+      color: #c33;
+      border: 1px solid #fcc;
+    }
+    
+    .success {
+      background: #efe;
+      color: #3c3;
+      border: 1px solid #cfc;
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 200px;
+      }
+      
+      .main-content {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>RADHESHYAM KRASHI KENDRA</h1>
+    <div class="user-info">
+      <span><%= user.name %></span>
+      <a href="/api/auth/logout">Logout</a>
+    </div>
+  </nav>
+  
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="/dashboard"><span class="sidebar-icon">📊</span>Dashboard</a></li>
+      <li><a href="/add-sale" class="active"><span class="sidebar-icon">➕</span>Add Sales</a></li>
+      <li><a href="/add-purchase"><span class="sidebar-icon">➕</span>Add Purchase</a></li>
+      <li><a href="/stock"><span class="sidebar-icon">📦</span>Stock</a></li>
+      <li><a href="/sales-history"><span class="sidebar-icon">📜</span>Sales History</a></li>
+      <li><a href="/purchase-history"><span class="sidebar-icon">📜</span>Purchase History</a></li>
+      <li><a href="/reports"><span class="sidebar-icon">📈</span>Reports</a></li>
+    </ul>
+  </aside>
+  
+  <div class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h2>Add Sales</h2>
+        <p>Record a new sales transaction</p>
+      </div>
+      
+      <% if (message) { %>
+        <div class="message <%= message.includes('error') || message.includes('Error') ? 'error' : 'success' %>">
+          <%= message %>
+        </div>
+      <% } %>
+      
+      <div class="form-card">
+        <form id="saleForm" action="/api/sales/add" method="POST">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="customerName">Customer Name *</label>
+              <input type="text" id="customerName" name="customerName" required placeholder="Enter customer name">
+            </div>
+            <div class="form-group">
+              <label for="invoiceNumber">Invoice Number *</label>
+              <input type="text" id="invoiceNumber" name="invoiceNumber" required placeholder="e.g., INV-001">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="amount">Amount (Excluding GST) *</label>
+              <input type="number" id="amount" name="amount" required step="0.01" placeholder="0.00" min="0">
+            </div>
+            <div class="form-group">
+              <label for="gstRate">GST Rate (%)</label>
+              <select id="gstRate" name="gstRate">
+                <option value="0">0%</option>
+                <option value="5">5%</option>
+                <option value="12" selected>12%</option>
+                <option value="18">18%</option>
+                <option value="28">28%</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="gst">GST Amount (Auto-calculated)</label>
+            <input type="number" id="gst" name="gst" readonly step="0.01" placeholder="0.00">
+          </div>
+          
+          <div class="form-group">
+            <label for="totalAmount">Total Amount (Including GST)</label>
+            <input type="number" id="totalAmount" name="totalAmount" readonly step="0.01" placeholder="0.00">
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="saleDate">Sale Date *</label>
+              <input type="text" id="saleDate" name="saleDate" required placeholder="DD-MM-YYYY" pattern="\d{2}-\d{2}-\d{4}">
+            </div>
+            <div class="form-group">
+              <label for="description">Item Name</label>
+              <input type="text" id="description" name="description" list="stockItemsList" placeholder="Select stock item">
+              <datalist id="stockItemsList"></datalist>
+            </div>
+          </div>
+          
+          <div class="button-group">
+            <button type="submit" class="btn-submit">Save Sale</button>
+            <a href="/dashboard" class="btn-cancel" style="display: flex; align-items: center; justify-content: center; text-decoration: none;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // Auto-calculate GST and total amount
+    const amountInput = document.getElementById('amount');
+    const gstRateSelect = document.getElementById('gstRate');
+    const gstInput = document.getElementById('gst');
+    const totalAmountInput = document.getElementById('totalAmount');
+    const saleDateInput = document.getElementById('saleDate');
+    const saleForm = document.getElementById('saleForm');
+    const descriptionInput = document.getElementById('description');
+    let stockItems = [];
+    
+    // Set today's date as default
+    function formatDateInput(date) {
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      return `${day}-${month}-${date.getFullYear()}`;
+    }
+
+    const today = formatDateInput(new Date());
+    saleDateInput.value = today;
+
+    fetch('/api/stocks/items')
+      .then(response => response.ok ? response.json() : [])
+      .then(data => {
+        stockItems = Array.isArray(data) ? data : [];
+        const stockItemsList = document.getElementById('stockItemsList');
+
+        stockItemsList.innerHTML = '';
+        stockItems.forEach(item => {
+          const option = document.createElement('option');
+          option.value = item.name;
+          option.label = `Qty: ${item.quantity} | Sale: ₹${Number(item.salePrice || 0).toFixed(2)}`;
+          stockItemsList.appendChild(option);
+        });
+      })
+      .catch(() => {
+        stockItems = [];
+      });
+
+    function applyStockPrice() {
+      const selectedName = descriptionInput.value.trim().toLowerCase();
+      const selectedStock = stockItems.find(item => item.name.toLowerCase() === selectedName);
+
+      if (selectedStock) {
+        amountInput.value = Number(selectedStock.salePrice || 0).toFixed(2);
+        calculateGST();
+      }
+    }
+    
+    function calculateGST() {
+      const amount = parseFloat(amountInput.value) || 0;
+      const gstRate = parseFloat(gstRateSelect.value) || 0;
+      const gstAmount = (amount * gstRate) / 100;
+      const total = amount + gstAmount;
+      
+      gstInput.value = gstAmount.toFixed(2);
+      totalAmountInput.value = total.toFixed(2);
+    }
+    
+    amountInput.addEventListener('input', calculateGST);
+    gstRateSelect.addEventListener('change', calculateGST);
+    descriptionInput.addEventListener('input', applyStockPrice);
+    descriptionInput.addEventListener('change', applyStockPrice);
+    
+    // Reset form after successful submission
+    saleForm.addEventListener('submit', function(e) {
+      // Let the form submit normally
+      // After success message appears, user can clear it manually or it will auto-clear
+      setTimeout(() => {
+        const successMessage = document.querySelector('.message.success');
+        if (successMessage) {
+          setTimeout(() => {
+            location.reload(); // Reload page to show fresh form
+          }, 2000);
+        }
+      }, 100);
+    });
+  </script>
+</body>
+</html>
